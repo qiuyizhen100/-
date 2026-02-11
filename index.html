@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新年烟花小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a3a, #000);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* 星星背景 */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #fff;
+            transform: translate(-50%, -50%);
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+        }
+        
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 36px;
+            text-shadow: 0 0 10px #ff0, 0 0 20px #ff0, 0 0 30px #ff0;
+            z-index: 10;
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="stars"></div>
+        <h1 class="title">新年快乐 🎉</h1>
+        <p class="instructions">点击屏幕发射烟花 🎆</p>
+    </div>
+    <script>
+        // 初始化星星背景
+        function initStars() {
+            const starsContainer = document.querySelector('.stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 颜色数组 - 新年主题色彩
+        const colors = [
+            '#ff0000', // 红色
+            '#ffcc00', // 金色
+            '#ffffff', // 白色
+            '#00ff00', // 绿色
+            '#00ccff', // 蓝色
+            '#ff66cc'  // 粉色
+        ];
+        
+        // 获取随机颜色
+        function getRandomColor() {
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 创建烟花
+        function createFirework(x, y) {
+            const firework = document.createElement('div');
+            firework.classList.add('firework');
+            firework.style.left = x + 'px';
+            firework.style.top = window.innerHeight + 'px';
+            firework.style.backgroundColor = getRandomColor();
+            document.querySelector('.container').appendChild(firework);
+            
+            // 烟花上升动画
+            let position = window.innerHeight;
+            const speed = 15;
+            const targetHeight = y;
+            
+            const riseInterval = setInterval(() => {
+                position -= speed;
+                firework.style.top = position + 'px';
+                
+                if (position <= targetHeight) {
+                    clearInterval(riseInterval);
+                    // 爆炸
+                    explodeFirework(firework, x, y);
+                }
+            }, 20);
+        }
+        
+        // 烟花爆炸
+        function explodeFirework(firework, x, y) {
+            // 移除烟花
+            firework.remove();
+            
+            // 创建粒子
+            const particleCount = 100;
+            const particles = [];
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.backgroundColor = getRandomColor();
+                document.querySelector('.container').appendChild(particle);
+                
+                // 粒子属性
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const speed = Math.random() * 8 + 3;
+                const particleData = {
+                    element: particle,
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    gravity: 0.2,
+                    alpha: 1
+                };
+                
+                particles.push(particleData);
+            }
+            
+            // 动画粒子
+            animateParticles(particles);
+        }
+        
+        // 动画粒子
+        function animateParticles(particles) {
+            const animationFrame = requestAnimationFrame(() => animateParticles(particles));
+            
+            let allParticlesDone = true;
+            
+            particles.forEach(particle => {
+                // 更新位置
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.vy += particle.gravity;
+                
+                // 更新透明度
+                particle.alpha -= 0.02;
+                
+                // 应用样式
+                particle.element.style.left = particle.x + 'px';
+                particle.element.style.top = particle.y + 'px';
+                particle.element.style.opacity = particle.alpha;
+                particle.element.style.transform = 'scale(' + (particle.alpha * 1.5) + ')';
+                particle.element.style.boxShadow = '0 0 ' + (particle.alpha * 10) + 'px ' + particle.element.style.backgroundColor;
+                
+                // 检查是否还有活跃粒子
+                if (particle.alpha > 0) {
+                    allParticlesDone = false;
+                } else {
+                    // 移除粒子
+                    particle.element.remove();
+                }
+            });
+            
+            // 所有粒子完成后停止动画
+            if (allParticlesDone) {
+                cancelAnimationFrame(animationFrame);
+            }
+        }
+        
+        // 双击发射更多烟花
+        document.addEventListener('dblclick', (e) => {
+            // 发射多个烟花
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const offsetX = (Math.random() - 0.5) * 200;
+                    const offsetY = (Math.random() - 0.5) * 200;
+                    createFirework(e.clientX + offsetX, e.clientY + offsetY);
+                }, i * 100);
+            }
+        });
+        
+        // 点击事件 - 发射烟花
+        document.addEventListener('click', (e) => {
+            createFirework(e.clientX, e.clientY);
+        });
+        
+        // 初始化
+        window.addEventListener('load', initStars);
+    </script>
+</body>
+</html>
